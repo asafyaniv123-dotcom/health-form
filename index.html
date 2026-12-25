@@ -84,6 +84,7 @@ button,.yn span,.chk{-webkit-tap-highlight-color:transparent}
 .yn label:focus,.yn input:focus{outline:none}
 .yn input:focus:not(:focus-visible)+span{box-shadow:none}
 </style>
+<style>button.mailbtn{border:0;cursor:pointer;width:100%;font:inherit;font-weight:700;font-size:18px}.sent{margin:6px 0 0;color:var(--teal);font-weight:500;font-size:15px}</style>
 </head>
 <body class="intro">
 
@@ -159,7 +160,7 @@ body.intro .wrap{padding-top:0}
   <p class="lead">ומחויבות למצוינות מתחילה בבטיחות. לפני האימון הראשון, אני מבקש למלא הצהרת בריאות קצרה.</p>
   <ul class="meta"><li>3 שלבים</li><li>כ־3 דקות</li><li>חתימה באצבע</li></ul>
   <button type="button" id="start">התחלת המילוי<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button>
-  <p class="mailnote"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg><span><b>בסוף שולחים במייל.</b> ההצהרה מוגשת רק אחרי ששומרים את הטופס החתום ושולחים אותו במייל.</span></p>
+  <p class="mailnote"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg><span><b>בסוף שולחים לאסף.</b> ההצהרה מוגשת רק אחרי שליחה בוואטסאפ או במייל, בכפתור שבמסך האחרון.</span></p>
  </div>
 </section>
 
@@ -386,11 +387,11 @@ body.intro .wrap{padding-top:0}
  </div>
  <div class="ready">
   <h2>הכל מוכן</h2>
-  <p class="sub2">ההצהרה חתומה ומוכנה. שומרים אותה ושולחים לאסף במייל.</p>
+  <p class="sub2">ההצהרה חתומה ומוכנה. נשאר רק לשלוח אותה לאסף.</p>
   <div class="act">
-   <button type="button" class="savebtn" id="saveImg"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11"/><path d="M7 10l5 5 5-5"/><path d="M5 20h14"/></svg><span>שמירת ההצהרה</span></button>
-   <a id="mailBtn" class="mailbtn big" href="#"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg>שליחה במייל</a>
-   <p class="tip">במייל שנפתח מצרפים את התמונה ששמרתם ולוחצים שליחה. אפשר גם ללחוץ לחיצה ארוכה על ההצהרה כדי לשמור אותה.</p>
+   <button type="button" class="mailbtn big" id="shareBtn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 4L3 11l7 2 2 7z"/><path d="M10 13l10-9"/></svg>שליחה לאסף</button>
+   <p class="tip">נפתח חלון שיתוף עם ההצהרה ותמונת הפספורט כבר מצורפות. בוחרים וואטסאפ (לאסף יניב, <span dir="ltr">050-7612112</span>) או מייל (<span dir="ltr">asafyaniv123@gmail.com</span>) ושולחים.</p>
+   <p class="sent" id="sentNote" hidden>נשלח? מעולה, תודה! נתראה באימון.</p>
   </div>
   <p id="doneNote"></p>
  </div>
@@ -526,13 +527,13 @@ function lines(d){const L=['הצהרת בריאות',`תאריך מילוי: ${d
 
 /* ---- signed image ---- */
 /* ---- passport photo ---- */
-let ppImg=null;
+let ppImg=null,ppFile=null;
 $("ppPick").addEventListener('click',()=>$("ppIn").click());
-$("ppIn").addEventListener('change',()=>{const f=$("ppIn").files[0];if(!f)return;const url=URL.createObjectURL(f);const im=new Image();
+$("ppIn").addEventListener('change',()=>{const f=$("ppIn").files[0];if(!f)return;ppFile=f;const url=URL.createObjectURL(f);const im=new Image();
  im.onload=()=>{const k=Math.min(1,900/Math.max(im.width,im.height));const c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);ppImg=c;
   $("ppImg").src=c.toDataURL('image/jpeg',.85);$("ppImg").hidden=false;$("ppBox").classList.add('has');$("ppBox").classList.remove('bad');$("ppMsg").textContent='';$("ppPick").textContent='החלפה';$("ppDel").hidden=false;URL.revokeObjectURL(url)};
  im.onerror=()=>{$("ppHint").textContent='לא הצלחתי לפתוח את התמונה. נסו תמונה אחרת (JPG או PNG).';URL.revokeObjectURL(url)};im.src=url});
-$("ppDel").addEventListener('click',()=>{ppImg=null;$("ppIn").value='';$("ppImg").hidden=true;$("ppImg").removeAttribute('src');$("ppBox").classList.remove('has');$("ppPick").textContent='הוספת תמונה';$("ppDel").hidden=true});
+$("ppDel").addEventListener('click',()=>{ppImg=null;ppFile=null;$("ppIn").value='';$("ppImg").hidden=true;$("ppImg").removeAttribute('src');$("ppBox").classList.remove('has');$("ppPick").textContent='הוספת תמונה';$("ppDel").hidden=true});
 function makeImage(d){return new Promise(res=>{const W=1000,P=60,LH=40,L=lines(d);const H=P*2+L.length*LH+300;const c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d');
  g.fillStyle='#FFFBF5';g.fillRect(0,0,W,H);
  if(ppImg){const pw=210,ph=280,px=P,py=P;const sr=ppImg.width/ppImg.height,tr=pw/ph;let sw=ppImg.width,sh=ppImg.height,sx=0,sy=0;if(sr>tr){sw=sh*tr;sx=(ppImg.width-sw)/2}else{sh=sw/tr;sy=(ppImg.height-sh)/2}
@@ -546,17 +547,26 @@ function makeImage(d){return new Promise(res=>{const W=1000,P=60,LH=40,L=lines(d
 let blob=null,fileName='',mailHref='';
 $("form").addEventListener('submit',async e=>{e.preventDefault();
  if(!v3()){$("topErr").textContent='יש שדות שחסרים או לא תקינים. הם מסומנים באדום.';const b=document.querySelector('#s3 .bad');b?.scrollIntoView({behavior:'smooth',block:'center'});return}
- const d=collect();blob=await makeImage(d);fileName=`הצהרת בריאות - ${d.name}.png`;
- const body=lines(d).join('\n')+'\n\nהטופס החתום מצורף כתמונה.';bodyText=body;
+ const d=collect();blob=await makeImage(d);fileName=`הצהרת בריאות - ${d.name}.png`;shareName=d.name;
+ const body=lines(d).join('\n')+'\n\nההצהרה החתומה ותמונת הפספורט מצורפות.';bodyText=body;
  mailHref=`mailto:${COACH_EMAIL}?subject=${encodeURIComponent('הצהרת בריאות - '+d.name)}&body=${encodeURIComponent(body)}`;
- $("mailBtn").href=mailHref;
  $("doneNote").textContent=d.anyYes?'סימנת "כן" באחת השאלות הרפואיות: נא להעביר אישור רפואי מרופא משפחה לפני האימון הראשון.':'';
  $("form").hidden=true;$("steps").hidden=true;$("done").hidden=false;window.scrollTo(0,0);const pr=$("done");$("paper").onload=()=>{if(matchMedia("(prefers-reduced-motion:reduce)").matches){pr.classList.add("printed");return}pr.classList.add("printing");setTimeout(()=>{pr.classList.remove("printing");pr.classList.add("printed")},1450)};$("paper").src=URL.createObjectURL(blob)});
 let bodyText='';
-$("saveImg").addEventListener('click',async()=>{if(!blob)return;const file=new File([blob],fileName,{type:'image/png'});
- try{if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:'הצהרת בריאות'});}else throw 0}
- catch(err){if(err&&err.name==='AbortError')return;const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=fileName;document.body.appendChild(a);a.click();a.remove()}
- $("saveImg").classList.add('ok');$("saveImg").querySelector('span').textContent='נשמר ✓'});
+let shareName='';
+$("shareBtn").addEventListener('click',async()=>{if(!blob)return;
+ const files=[new File([blob],fileName,{type:'image/png'})];
+ if(ppFile){const ext=(ppFile.name.split('.').pop()||'jpg').toLowerCase();files.push(new File([ppFile],`תמונת פספורט - ${shareName}.${ext}`,{type:ppFile.type||'image/jpeg'}))}
+ const text=`הצהרת בריאות - ${shareName}\nמצורפות ההצהרה החתומה ותמונת הפספורט.`;
+ try{
+  if(navigator.canShare&&navigator.canShare({files})){await navigator.share({files,title:`הצהרת בריאות - ${shareName}`,text});$("sentNote").hidden=false;return}
+  throw new Error('noshare')
+ }catch(err){
+  if(err&&err.name==='AbortError')return;
+  // מחשב בלי שיתוף קבצים: מורידים את הקבצים ופותחים מייל מוכן
+  files.forEach(f=>{const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=f.name;document.body.appendChild(a);a.click();a.remove()});
+  location.href=mailHref;$("sentNote").hidden=false}
+});
 
 }
 </script>
